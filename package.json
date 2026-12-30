@@ -1,6 +1,6 @@
 {
-  "name": "com.aqara.fp2",
-  "version": "1.0.0",
+  "name": "fr.swojcicki.fp2",
+  "version": "0.1.0",
   "private": true,
   "main": "app.js",
   "license": "MPL-2.0",
@@ -10,5 +10,8 @@
   },
   "overrides": {
     "@stoprocent/noble": "file:./lib/noble-stub"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }

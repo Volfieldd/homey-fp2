@@ -1,6 +1,6 @@
 {
-  "id": "com.aqara.fp2",
-  "version": "2.1.5",
+  "id": "fr.swojcicki.fp2",
+  "version": "0.1.0",
   "compatibility": ">=12.9.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -8,8 +8,8 @@
     "local"
   ],
   "name": {
-    "en": "Aqara FP2 - Solo",
-    "da": "Aqara FP2 - Solo"
+    "en": "FP2 Advanced",
+    "fr": "FP2 Advanced"
   },
   "description": {
     "en": "Know exactly where in the room someone is",
@@ -48,14 +48,9 @@
     "xlarge": "/assets/images/xlarge.png"
   },
   "author": {
-    "name": "Morten B."
+    "name": "Volfieldd"
   },
-  "support": "https://github.com/DrChip666/com.aqara.fp2/issues",
-  "homeyCommunityTopicId": 161012,
-  "source": "https://github.com/DrChip666/com.aqara.fp2",
-  "bugs": {
-    "url": "https://github.com/DrChip666/com.aqara.fp2/issues"
-  },
+  "source": "https://github.com/Volfieldd/homey-fp2",
   "contributors": {
     "developers": [
       {
@@ -65,12 +60,5 @@
         "name": "Claude (Anthropic), AI coding assistant"
       }
     ]
-  },
-  "contributing": {
-    "donate": {
-      "paypal": {
-        "username": "MortenBech241"
-      }
-    }
   }
 }

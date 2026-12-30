@@ -109,26 +109,19 @@ class Fp2Device extends Homey.Device {
 
   _onConnected(state) {
     if (!state) return;
-    if (this.zoneId) {
-      const zone = state.zones.find((z) => z.id === this.zoneId);
-      if (!zone) {
-        this.setUnavailable(this.homey.__('error.zone_missing')).catch(this.error);
-        return;
-      }
-      this._setValue('alarm_motion', zone.occupied);
-    } else {
-      this._setValue('alarm_motion', state.zones.some((z) => z.occupied));
-      if (state.light !== null) this._setValue('measure_luminance', state.light);
+    const zones = this.zoneId ? state.zones.filter(z => z.id === this.zoneId) : state.zones;
+    const occupied = zones.some(z => z.occupied === true);
+    if (!zones.length || (!occupied && zones.some(z => z.occupied !== false))) {
+      this.setUnavailable(this.homey.__(zones.length ? 'error.reconnecting' : 'error.zone_missing')).catch(this.error);
+      return;
     }
-    this.setAvailable().catch(this.error);
+    this._setValue('alarm_motion', occupied);
+    if (!this.zoneId && state.light !== null) this._setValue('measure_luminance', state.light);
+    if (!this.getAvailable()) this.setAvailable().catch(this.error);
   }
 
-  _onZone({ id, occupied }) {
-    if (this.zoneId) {
-      if (id === this.zoneId) this._setValue('alarm_motion', occupied);
-    } else if (this.hub.state) {
-      this._setValue('alarm_motion', this.hub.state.zones.some((z) => z.occupied));
-    }
+  _onZone({ id }) {
+    if (!this.zoneId || this.zoneId === id) this._onConnected(this.hub.state);
   }
 
   _setValue(capabilityId, value) {
@@ -163,11 +156,11 @@ class Fp2Device extends Homey.Device {
         this.log('Homey had no pairing with this FP2, so there was nothing to remove');
         this.homey.app.diag.add('delete', 'No pairing to remove', { id: this.fp2Id });
       }
+      this.homey.app.deleteKeys(this.fp2Id);
     } catch (err) {
-      this.error('Could not remove pairing from FP2, it will need a reset before it can be added again:', err.message);
-      this.homey.app.diag.error('delete', 'Could not remove pairing, FP2 needs a reset', err, { id: this.fp2Id });
+      this.error('Could not remove pairing from FP2, keys retained:', err.message);
+      this.homey.app.diag.error('delete', 'Could not remove pairing, keys retained', err, { id: this.fp2Id });
     }
-    this.homey.app.deleteKeys(this.fp2Id);
     await this.homey.app.removeHub(this.fp2Id);
   }
 

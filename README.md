@@ -1,4 +1,6 @@
-# Aqara FP2 - Solo
+# FP2 Advanced 0.1.0
+
+Fork of [Aqara FP2 - Solo](https://github.com/DrChip666/com.aqara.fp2) by Morten B. MPL-2.0. Unknown presence marks a device unavailable unless occupancy is confirmed. Failed unpairing retains local keys. Use a separate unpaired FP2. Run npm ci, npm test and homey app install.
 
 Homey Pro app for the Aqara FP2 mmWave presence sensor. It connects locally over HomeKit (HAP over IP), so no cloud and no Apple device are needed.
 
