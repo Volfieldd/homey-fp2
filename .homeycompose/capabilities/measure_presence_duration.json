@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Continuous presence",
+    "fr": "Présence continue"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "min": 0,
+  "units": {
+    "en": "min",
+    "fr": "min"
+  }
+}

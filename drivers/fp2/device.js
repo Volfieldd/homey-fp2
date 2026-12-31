@@ -25,10 +25,19 @@ class Fp2Device extends Homey.Device {
     if (!this.zoneId) await this._migrateFromV1();
 
     this.hub = this.homey.app.getHub(this.fp2Id);
+    const metrics = ['measure_presence_duration', 'measure_absence_duration'];
+    if (!this.zoneId) {
+      metrics.push('measure_last_sync_age', 'measure_reconnections', 'measure_corrections', 'alarm_stale');
+      this.globalId = (this.getSetting('global_id') || '').trim();
+      this.hub.schedule(this.getSetting('sync_seconds'));
+    }
+    for (const key of metrics) if (!this.hasCapability(key)) await this.addCapability(key);
+    this.tick = this.homey.setInterval(() => this._metrics(), 15000);
     this._handlers = {
+      sync: () => this._metrics(),
       connected: (state) => this._onConnected(state),
-      disconnected: () => this.setUnavailable(this.homey.__('error.reconnecting')).catch(this.error),
-      unpaired: () => this.setUnavailable(this.homey.__('error.not_paired')).catch(this.error),
+      disconnected: () => this._offline(this.homey.__('error.reconnecting')).catch(this.error),
+      unpaired: () => this._offline(this.homey.__('error.not_paired')).catch(this.error),
       zone: (zone) => this._onZone(zone),
       light: (lux) => this._setValue('measure_luminance', lux),
     };
@@ -107,14 +116,49 @@ class Fp2Device extends Homey.Device {
 
   // ---------- State ----------
 
+  async onSettings({ newSettings }) {
+    if (this.zoneId) return;
+    const id = (newSettings.global_id || '').trim();
+    if (id && this.hub.state && !this.hub.state.zones.some(z => z.id === id))
+      throw new Error(this.homey.__('error.zone_missing'));
+    this.globalId = id;
+    this.hub.schedule(newSettings.sync_seconds);
+    this._onConnected(this.hub.state);
+  }
+
+  _offline(reason) {
+    this.since = null;
+    this._metrics();
+    return this.setUnavailable(reason);
+  }
+
+  _metrics() {
+    if (!this.hub) return;
+    const age = this.hub.lastSync ? Date.now() - this.hub.lastSync : null;
+    if (!this.zoneId) {
+      if (age !== null) this._setValue('measure_last_sync_age', Math.floor(age / 1000));
+      this._setValue('measure_reconnections', this.hub.reconnections);
+      this._setValue('measure_corrections', this.hub.corrections);
+      this._setValue('alarm_stale', !this.hub.connected || age === null || age > this.hub.interval + 15000);
+    }
+    if (!this.since) return;
+    const minutes = Math.floor((Date.now() - this.since) / 60000);
+    this._setValue('measure_presence_duration', this.present ? minutes : 0);
+    this._setValue('measure_absence_duration', this.present ? 0 : minutes);
+  }
+
   _onConnected(state) {
     if (!state) return;
-    const zones = this.zoneId ? state.zones.filter(z => z.id === this.zoneId) : state.zones;
+    const id = this.zoneId || this.globalId;
+    const zones = id ? state.zones.filter(z => z.id === id) : state.zones;
     const occupied = zones.some(z => z.occupied === true);
     if (!zones.length || (!occupied && zones.some(z => z.occupied !== false))) {
-      this.setUnavailable(this.homey.__(zones.length ? 'error.reconnecting' : 'error.zone_missing')).catch(this.error);
+      this._offline(this.homey.__(zones.length ? 'error.reconnecting' : 'error.zone_missing')).catch(this.error);
       return;
     }
+    if (!this.since || this.present !== occupied) this.since = Date.now();
+    this.present = occupied;
+    this._metrics();
     this._setValue('alarm_motion', occupied);
     if (!this.zoneId && state.light !== null) this._setValue('measure_luminance', state.light);
     if (!this.getAvailable()) this.setAvailable().catch(this.error);
@@ -133,6 +177,8 @@ class Fp2Device extends Homey.Device {
   // ---------- Lifecycle ----------
 
   _detach() {
+    if (this.tick) this.homey.clearInterval(this.tick);
+    this.tick = null;
     if (!this.hub || !this._handlers) return;
     for (const [event, handler] of Object.entries(this._handlers)) this.hub.off(event, handler);
     this._handlers = null;

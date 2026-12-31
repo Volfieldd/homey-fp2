@@ -42,7 +42,7 @@ class Fp2ZoneDriver extends Fp2DriverBase {
 
       for (const zone of state.zones) {
         devices.push({
-          name: oldNames[zone.id] || `FP2 ${suffix} ${zone.name}`,
+          name: oldNames[zone.id] || `FP2 ${suffix} ${zone.name} [${zone.id}]`,
           data: { id, zone: zone.id },
           store: { pairingData: keys },
         });

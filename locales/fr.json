@@ -1,0 +1,33 @@
+{
+  "error": {
+    "invalid_code": "Code HomeKit à huit chiffres requis.",
+    "wrong_code": "Code incorrect. Vérifie les huit chiffres au-dessus du QR code.",
+    "already_paired": "FP2 déjà associé. Retire-le de Maison et redémarre-le.",
+    "busy": "Appairage en cours. Réessaie dans une minute.",
+    "max_tries": "Trop de tentatives. Redémarre le FP2.",
+    "pairing_failed": "Échec de l’appairage. Vérifie le réseau.",
+    "not_found": "FP2 introuvable sur le réseau.",
+    "not_paired": "Utilise Réparer pour renouveler l’association.",
+    "unreachable": "FP2 sans réponse. Vérifie le Wi-Fi et l’alimentation.",
+    "reconnecting": "Connexion perdue. Reconnexion en cours…",
+    "zone_missing": "Zone introuvable. Vérifie son identifiant ou ajoute-la à nouveau.",
+    "not_ready": "FP2 indisponible. Réessaie dans une minute.",
+    "add_fp2_first": "Ajoute le capteur principal avant les zones.",
+    "no_keys": "Clés absentes. Utilise Réparer.",
+    "none_found": "Aucun FP2 détecté. Vérifie le réseau dans Aqara Home.",
+    "none_answering": "FP2 visible mais sans réponse. Patiente après le redémarrage."
+  },
+  "settings": {
+    "diag": {
+      "title": "Journal de diagnostic",
+      "intro": "Découverte, appairage et connexion. Vérifie les identifiants avant tout partage.",
+      "empty": "Journal vide.",
+      "copy": "Copier",
+      "clear": "Effacer",
+      "copied": "Journal copié.",
+      "copyManual": "Copie manuellement la sélection.",
+      "confirmClear": "Effacer le journal ?",
+      "cleared": "Journal effacé."
+    }
+  }
+}

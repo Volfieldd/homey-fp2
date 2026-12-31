@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Continuous absence",
+    "fr": "Absence continue"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "min": 0,
+  "units": {
+    "en": "min",
+    "fr": "min"
+  }
+}

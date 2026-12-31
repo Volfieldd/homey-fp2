@@ -39,3 +39,55 @@ test('unknown never clears occupancy', () => {
     assert.deepEqual([available,value],[a,v]);
   }
 });
+
+function sensor() {
+  const c = new Fp2Client({});
+  c.zones.set('1.3',{id:'1_2',occupied:true});
+  c.zones.set('1.5',{id:'1_4',occupied:false});
+  return c;
+}
+test('batch transition never emits transient empty room',()=>{
+  const c=sensor();
+  const states=[];
+  c.on('zone',()=>states.push(c.getState().zones.some(z=>z.occupied)));
+  c._applyValues([{aid:1,iid:3,value:0},{aid:1,iid:5,value:1}]);
+  assert.deepEqual(states,[true,true]);
+});
+test('incomplete read cannot clear occupancy',async()=>{
+  const c=sensor();
+  c.client={getCharacteristics:async()=>({characteristics:[{aid:1,iid:3,value:0}]})};
+  await assert.rejects(c.poll());
+  assert.equal(c.getState().zones[0].occupied,true);
+});
+test('corrected zones counted once',async()=>{
+  const c=sensor();
+  c.client={getCharacteristics:async()=>({characteristics:[{aid:1,iid:3,value:0},{aid:1,iid:5,value:1}]})};
+  assert.equal(await c.poll(),2);
+  assert.equal(await c.poll(),0);
+});
+test('global id and duration reset',()=>{
+  const values={};
+  const d=Object.assign(new Device(),{globalId:'1_4',hub:{connected:true,lastSync:Date.now(),interval:60000},
+    getAvailable:()=>true,_setValue:(k,v)=>{values[k]=v;}});
+  d._onConnected(sensor().getState());
+  assert.equal(values.alarm_motion,false);
+  d.since-=121000;
+  d._metrics();
+  assert.equal(values.measure_absence_duration,2);
+  d.globalId='';
+  d._onConnected(sensor().getState());
+  assert.equal(values.measure_absence_duration,0);
+  assert.equal(values.alarm_motion,true);
+});
+test('poll interval bounds and no overlapping reads',async()=>{
+  const Hub=require('../lib/Fp2Hub');
+  const h=new Hub({app:{homey:{setInterval:()=>1,clearInterval(){},setTimeout,clearTimeout}}});
+  let calls=0;
+  h.client={poll:async()=>{calls++;return 1;}};
+  h.schedule(5);assert.equal(h.interval,30000);
+  h.schedule(500);assert.equal(h.interval,300000);
+  h.diag=()=>{};
+  await Promise.all([h._poll(),h._poll()]);
+  assert.equal(calls,1);
+  assert.equal(h.corrections,1);
+});

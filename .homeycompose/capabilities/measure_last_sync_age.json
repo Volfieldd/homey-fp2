@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Time since full read",
+    "fr": "Dernière lecture complète"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "min": 0,
+  "units": {
+    "en": "s",
+    "fr": "s"
+  }
+}

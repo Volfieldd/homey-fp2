@@ -1,4 +1,4 @@
-# FP2 Advanced 0.1.0
+# FP2 Advanced 0.2.0
 
 Fork of [Aqara FP2 - Solo](https://github.com/DrChip666/com.aqara.fp2) by Morten B. MPL-2.0. Unknown presence marks a device unavailable unless occupancy is confirmed. Failed unpairing retains local keys. Use a separate unpaired FP2. Run npm ci, npm test and homey app install.
 
@@ -32,3 +32,14 @@ Do not use `homey app run --clean` while FP2 devices are paired: it deletes the 
 HomeKit communication uses [hap-controller](https://github.com/Apollon77/hap-controller-node) (MPL-2.0).
 
 Not affiliated with or endorsed by Aqara.
+
+## 0.2.0 — Suivi local
+
+Lecture de contrôle toutes les 60 s (30 à 300 s dans les réglages du capteur principal).
+La présence reste événementielle. Les écarts comptent les zones corrigées par lecture, sans prouver une perte réseau.
+Une lecture incomplète ou dépassant 15 s déclenche une reconnexion. L’âge de lecture et les durées sont actualisés toutes les 15 s.
+Les compteurs repartent à zéro à la création du hub. Les durées en minutes sont interrompues à la perte de données.
+Dans Historian, collecter aussi @available pour distinguer une dernière valeur mémorisée d’une observation valide.
+Pour choisir une zone globale, comparer les zones en se déplaçant puis saisir son identifiant HAP (ex. 1_2) dans les réglages du capteur.
+Les identifiants sont listés dans le journal à la connexion. Laisser vide pour agréger toutes les zones.
+Ne jamais utiliser --clean pour une mise à jour.

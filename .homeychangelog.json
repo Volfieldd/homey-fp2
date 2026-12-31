@@ -1,1 +1,10 @@
-{"0.1.0":{"en":"Initial fork with safer pairing and presence handling.","fr":"Conservation des clés et gestion des présences inconnues."}}
+{
+  "0.2.0": {
+    "en": "Sync health, durations and French interface.",
+    "fr": "Suivi des lectures, durées et interface française."
+  },
+  "0.1.0": {
+    "en": "Initial fork with safer pairing and presence handling.",
+    "fr": "Conservation des clés et gestion des présences inconnues."
+  }
+}

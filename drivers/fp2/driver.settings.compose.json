@@ -1,0 +1,22 @@
+[
+  {
+    "id": "sync_seconds",
+    "type": "number",
+    "label": {
+      "fr": "Intervalle de lecture (secondes)",
+      "en": "Read interval (seconds)"
+    },
+    "min": 30,
+    "max": 300,
+    "value": 60
+  },
+  {
+    "id": "global_id",
+    "type": "text",
+    "label": {
+      "fr": "ID de zone globale (vide = toutes les zones)",
+      "en": "Global zone ID (blank = all zones)"
+    },
+    "value": ""
+  }
+]

@@ -1,25 +1,31 @@
 {
   "name": {
     "en": "FP2 Zone",
-    "da": "FP2-zone"
+    "da": "FP2-zone",
+    "fr": "Zone FP2"
   },
   "class": "sensor",
   "capabilities": [
-    "alarm_motion"
+    "alarm_motion",
+    "measure_presence_duration",
+    "measure_absence_duration"
   ],
   "capabilitiesOptions": {
     "alarm_motion": {
       "title": {
         "en": "Presence",
-        "da": "Tilstedeværelse"
+        "da": "Tilstedeværelse",
+        "fr": "Présence"
       },
       "insightsTitleTrue": {
         "en": "Presence detected",
-        "da": "Tilstedeværelse registreret"
+        "da": "Tilstedeværelse registreret",
+        "fr": "Présence détectée"
       },
       "insightsTitleFalse": {
         "en": "Zone empty",
-        "da": "Zonen er tom"
+        "da": "Zonen er tom",
+        "fr": "Zone vide"
       }
     }
   },
@@ -55,11 +61,13 @@
       "options": {
         "title": {
           "en": "Pair the FP2 again",
-          "da": "Par FP2 igen"
+          "da": "Par FP2 igen",
+          "fr": "Réappairer le FP2"
         },
         "hint": {
           "en": "Enter the 8-digit HomeKit code from the FP2. If pairing is refused, reset the FP2's HomeKit connection in the Aqara Home app first.",
-          "da": "Indtast den 8-cifrede HomeKit-kode fra FP2. Hvis parringen afvises, så nulstil FP2's HomeKit-forbindelse i Aqara Home-appen først."
+          "da": "Indtast den 8-cifrede HomeKit-kode fra FP2. Hvis parringen afvises, så nulstil FP2's HomeKit-forbindelse i Aqara Home-appen først.",
+          "fr": "Saisis les huit chiffres du FP2. Vérifie son association HomeKit dans Aqara Home en cas de refus."
         },
         "type": "number",
         "length": 8
