@@ -27,7 +27,7 @@ class Fp2Device extends Homey.Device {
 
     this.hub = this.homey.app.getHub(this.fp2Id);
     this.tracker = new Presence(this.getSettings());
-    const metrics = ['alarm_confirmed', 'alarm_disagreement', 'alarm_ghost_presence', 'measure_presence_duration', 'measure_absence_duration'];
+    const metrics = ['alarm_reference_active', 'alarm_confirmed', 'alarm_disagreement', 'alarm_ghost_presence', 'measure_presence_duration', 'measure_absence_duration'];
     if (!this.zoneId) {
       metrics.push('measure_occupied_zones', 'measure_transitions', 'measure_last_sync_age', 'measure_reconnections', 'measure_corrections', 'alarm_stale');
       this.globalId = (this.getSetting('global_id') || '').trim();
@@ -179,6 +179,7 @@ class Fp2Device extends Homey.Device {
       }
     }
     const suspect = Boolean(result?.suspect);
+    this._setValue('alarm_reference_active', Boolean(result?.reference));
     this._setValue('alarm_confirmed', Boolean(result?.confirmed));
     this._setValue('alarm_disagreement', Boolean(result?.conflict));
     this._setValue('alarm_ghost_presence', suspect);

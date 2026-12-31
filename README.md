@@ -1,4 +1,4 @@
-# FP2 Advanced 0.3.0
+# FP2 Advanced 0.4.0
 
 Fork of [Aqara FP2 - Solo](https://github.com/DrChip666/com.aqara.fp2) by Morten B. MPL-2.0. Unknown presence marks a device unavailable unless occupancy is confirmed. Failed unpairing retains local keys. Use a separate unpaired FP2. Run npm ci, npm test and homey app install.
 
@@ -70,3 +70,34 @@ Les observations externes ne changent jamais alarm_motion et ne commandent aucun
 Historian peut collecter measure_occupied_zones et measure_transitions sur le principal,
 alarm_confirmed, alarm_disagreement et alarm_ghost_presence sur chaque appareil, avec @available
 et alarm_stale. Sans témoin actif, les trois indicateurs de comparaison sont faux.
+
+## 0.4.0 — Module Historian Analyst pour Unraid
+
+Lancer bash deploy.sh avec le SHA complet de la version. Le module analyst/fp2.py utilise
+l’image du conteneur historian-analyst-mimic, son client watch.connect et son volume de lecture
+historian-analyst-mimic-key-v1 monté en lecture seule. Aucun changement dans les tâches existantes.
+Le client utilise l’URL Historian configurée dans watch.py. Aucun envoi vers GitHub ni commande Homey.
+Unraid conserve le dossier release utilisé par le conteneur. Ne pas supprimer ce dossier en service.
+
+Le rapport /mnt/user/appdata/historian-analyst/state/fp2/rapport.json est recalculé toutes les heures
+sur 28 jours, avec relecture de la dernière heure. Consulter health.json pour vérifier la fraîcheur.
+Le premier calcul peut nécessiter plusieurs minutes. Si status vaut aucune_zone_collectee, vérifier
+la collecte des capacités FP2, notamment alarm_motion, measure_presence_duration, measure_absence_duration,
+alarm_reference_active, alarm_ghost_presence, alarm_confirmed, alarm_disagreement, @available et alarm_stale
+(sur le principal). Les séries sans événements figurent dans missing. Les silences non signalés
+et les historiques incomplets peuvent biaiser les résultats. Un appareil principal reste séparé des zones.
+Une zone est reconnue par la paire de capacités de durée ou alarm_ghost_presence.
+
+La médiane et le P95 portent sur les épisodes complets. Les tranches de quatre heures utilisent
+l’heure de début à Paris et distinguent semaine et week-end. Le seuil de durée vaut le maximum
+entre 10 minutes et 1,5 × P95, à partir de 12 épisodes antérieurs (repli sur la zone entière).
+Un créneau inédit après 30 épisodes est marqué rare. Les atypies seules ne prouvent pas une erreur.
+Une suspicion FP2 ou une atypie avec contradiction donne a_verifier en l’absence de corroboration.
+Ces cas restent hors profil. Une confirmation positive au cours de l’épisode ne valide pas toute sa durée.
+La corrélation nécessite les Flows de la 0.3.0. Les observations sont liées à la cible du Flow.
+Une indication vraie déjà active en début d’épisode peut manquer si elle ne change pas pendant celui-ci.
+
+Pour qualifier un épisode, créer labels.json dans le même dossier que le rapport, lisible par UID 1000,
+avec les identifiants de zones et start_ms exacts du rapport, par exemple
+{"id-appareil":{"1798700000000":"faux_positif","1798705000000":"presence"}}.
+Les labels seront appliqués au calcul suivant. Les données restent locales, ne pas publier ce dossier.

@@ -51,3 +51,9 @@ test('renewal before expiry permits suspicion, movement clears it',()=>{
   assert.equal(p.sample([a],true,120000).suspect,true);
   assert.equal(p.sample([b],true,121000).suspect,false);
 });
+test('reference is valid only until expiry',()=>{
+  const p=new Presence();
+  p.evidence('B','no',0);
+  assert.equal(p.sample([],false,1).reference,true);
+  assert.equal(p.sample([],false,300000).reference,false);
+});

@@ -11,7 +11,8 @@
     "measure_absence_duration",
     "alarm_ghost_presence",
     "alarm_disagreement",
-    "alarm_confirmed"
+    "alarm_confirmed",
+    "alarm_reference_active"
   ],
   "capabilitiesOptions": {
     "alarm_motion": {

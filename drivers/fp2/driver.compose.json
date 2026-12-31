@@ -18,7 +18,8 @@
     "alarm_disagreement",
     "alarm_confirmed",
     "measure_occupied_zones",
-    "measure_transitions"
+    "measure_transitions",
+    "alarm_reference_active"
   ],
   "capabilitiesOptions": {
     "alarm_motion": {

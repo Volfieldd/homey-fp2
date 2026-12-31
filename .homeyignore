@@ -4,3 +4,5 @@ README.md
 .gitignore
 test
 unraid.sh
+analyst
+deploy.sh

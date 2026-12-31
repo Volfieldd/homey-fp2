@@ -1,4 +1,8 @@
 {
+  "0.4.0": {
+    "fr": "Profils par zone avec Historian Analyst et suivi des témoins",
+    "en": "Zone profiles with Historian Analyst and reference coverage"
+  },
   "0.3.0": {
     "fr": "Transitions et comparaison des capteurs par Flow",
     "en": "Transitions and external sensor evidence via Flow"
