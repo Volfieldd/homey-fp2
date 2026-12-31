@@ -1,4 +1,8 @@
 {
+  "0.3.0": {
+    "fr": "Transitions et comparaison des capteurs par Flow",
+    "en": "Transitions and external sensor evidence via Flow"
+  },
   "0.2.0": {
     "en": "Sync health, durations and French interface.",
     "fr": "Suivi des lectures, durées et interface française."

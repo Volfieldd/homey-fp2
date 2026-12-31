@@ -1,4 +1,4 @@
-# FP2 Advanced 0.2.0
+# FP2 Advanced 0.3.0
 
 Fork of [Aqara FP2 - Solo](https://github.com/DrChip666/com.aqara.fp2) by Morten B. MPL-2.0. Unknown presence marks a device unavailable unless occupancy is confirmed. Failed unpairing retains local keys. Use a separate unpaired FP2. Run npm ci, npm test and homey app install.
 
@@ -43,3 +43,30 @@ Dans Historian, collecter aussi @available pour distinguer une dernière valeur 
 Pour choisir une zone globale, comparer les zones en se déplaçant puis saisir son identifiant HAP (ex. 1_2) dans les réglages du capteur.
 Les identifiants sont listés dans le journal à la connexion. Laisser vide pour agréger toutes les zones.
 Ne jamais utiliser --clean pour une mise à jour.
+
+## 0.3.0 — Transitions et comparaison des capteurs
+
+Chaque appareil principal et chaque zone acceptent la carte « Rapporter une observation externe ».
+La comparaison est locale et facultative. Aucune permission de lecture générale des appareils.
+Les observations externes ne changent jamais alarm_motion et ne commandent aucun éclairage.
+
+1. Sélectionner la zone globale native dans les paramètres du FP2 principal si elle est exposée.
+   Elle est exclue du comptage et des transitions. À défaut tous les services sont comptés,
+   ce qui peut inclure la pièce entière. Les identifiants sont dans le journal de connexion.
+2. Sur un Flow de présence du FP300, envoyer Présence à la cible FP2 couvrant le même espace,
+   avec un nom de source stable (ex. FP300-bureau). Faire de même pour Absence.
+   Envoyer Indisponible si le témoin décroche. Toutes les deux minutes, renouveler la valeur
+   uniquement si le capteur est disponible et son état fiable. Validité par défaut 5 minutes.
+   Un PIR peut envoyer Présence sur mouvement. Ne pas utiliser son silence comme preuve d’absence.
+3. Utiliser « Une présence devient suspecte » pour notifier. Par défaut, il faut 20 minutes
+   d’occupation stable avec une absence externe valide en continu et aucune confirmation positive.
+   Un changement de zones, une coupure, une confirmation ou une expiration interrompt ce délai.
+   Évaluation sur événement et toutes les 15 secondes. Les durées et compteurs sont en mémoire.
+4. « Transition entre zones » fournit les identifiants from et to sur le capteur principal.
+   Passage direct ou intervalle vide de 12 s maximum par défaut. Les états inconnus ou multiples
+   interrompent le suivi. Une transition décrit des états observés, sans identifier une personne.
+   Une correction périodique peut aussi révéler un changement.
+
+Historian peut collecter measure_occupied_zones et measure_transitions sur le principal,
+alarm_confirmed, alarm_disagreement et alarm_ghost_presence sur chaque appareil, avec @available
+et alarm_stale. Sans témoin actif, les trois indicateurs de comparaison sont faux.

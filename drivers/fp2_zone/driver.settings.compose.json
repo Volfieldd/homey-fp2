@@ -1,0 +1,24 @@
+[
+  {
+    "id": "ghost_minutes",
+    "type": "number",
+    "label": {
+      "fr": "Désaccord continu avant suspicion (min)",
+      "en": "Continuous disagreement (min)"
+    },
+    "value": 20,
+    "min": 1,
+    "max": 720
+  },
+  {
+    "id": "reference_minutes",
+    "type": "number",
+    "label": {
+      "fr": "Validité des observations externes (min)",
+      "en": "External observation lifetime (min)"
+    },
+    "value": 5,
+    "min": 1,
+    "max": 60
+  }
+]

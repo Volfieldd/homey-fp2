@@ -1,5 +1,6 @@
 'use strict';
 
+const Presence = require('../../lib/Presence');
 const Homey = require('homey');
 
 const LEGACY_ZONE_PREFIX = 'alarm_motion.zone_';
@@ -25,9 +26,10 @@ class Fp2Device extends Homey.Device {
     if (!this.zoneId) await this._migrateFromV1();
 
     this.hub = this.homey.app.getHub(this.fp2Id);
-    const metrics = ['measure_presence_duration', 'measure_absence_duration'];
+    this.tracker = new Presence(this.getSettings());
+    const metrics = ['alarm_confirmed', 'alarm_disagreement', 'alarm_ghost_presence', 'measure_presence_duration', 'measure_absence_duration'];
     if (!this.zoneId) {
-      metrics.push('measure_last_sync_age', 'measure_reconnections', 'measure_corrections', 'alarm_stale');
+      metrics.push('measure_occupied_zones', 'measure_transitions', 'measure_last_sync_age', 'measure_reconnections', 'measure_corrections', 'alarm_stale');
       this.globalId = (this.getSetting('global_id') || '').trim();
       this.hub.schedule(this.getSetting('sync_seconds'));
     }
@@ -117,10 +119,15 @@ class Fp2Device extends Homey.Device {
   // ---------- State ----------
 
   async onSettings({ newSettings }) {
-    if (this.zoneId) return;
     const id = (newSettings.global_id || '').trim();
     if (id && this.hub.state && !this.hub.state.zones.some(z => z.id === id))
       throw new Error(this.homey.__('error.zone_missing'));
+    this.tracker = new Presence(newSettings);
+    if (this.zoneId) {
+      this._metrics();
+      return;
+    }
+    if (this.globalId !== id) this.since = null;
     this.globalId = id;
     this.hub.schedule(newSettings.sync_seconds);
     this._onConnected(this.hub.state);
@@ -141,10 +148,46 @@ class Fp2Device extends Homey.Device {
       this._setValue('measure_corrections', this.hub.corrections);
       this._setValue('alarm_stale', !this.hub.connected || age === null || age > this.hub.interval + 15000);
     }
+    this._analyse(age);
     if (!this.since) return;
     const minutes = Math.floor((Date.now() - this.since) / 60000);
     this._setValue('measure_presence_duration', this.present ? minutes : 0);
     this._setValue('measure_absence_duration', this.present ? 0 : minutes);
+  }
+
+  reportEvidence(source, value) {
+    const key = String(source || '').trim();
+    if (!key || key.length > 80 || !['yes','no','unknown'].includes(value))
+      throw new Error('Invalid source or observation');
+    this.tracker.evidence(key, value, Date.now());
+    this._metrics();
+  }
+
+  _analyse(age) {
+    if (!this.tracker) return;
+    const valid = this.since && this.hub.connected && this.hub.state &&
+      age !== null && age <= this.hub.interval + 15000;
+    let result;
+    if (!valid) this.tracker.reset();
+    else {
+      const zones = this.hub.state.zones.filter(z => this.zoneId ? z.id === this.zoneId : z.id !== this.globalId);
+      result = this.tracker.sample(zones, this.present, Date.now());
+      if (!this.zoneId) {
+        this._setValue('measure_occupied_zones', result.zones);
+        this._setValue('measure_transitions', result.count);
+        if (result.transition) this._trigger('fp2_transition', result.transition);
+      }
+    }
+    const suspect = Boolean(result?.suspect);
+    this._setValue('alarm_confirmed', Boolean(result?.confirmed));
+    this._setValue('alarm_disagreement', Boolean(result?.conflict));
+    this._setValue('alarm_ghost_presence', suspect);
+    if (suspect && !this.suspect) this._trigger('fp2_suspect', {});
+    this.suspect = suspect;
+  }
+
+  _trigger(id, tokens) {
+    this.homey.flow.getDeviceTriggerCard(id).trigger(this, tokens).catch(this.error);
   }
 
   _onConnected(state) {

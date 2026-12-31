@@ -1,0 +1,10 @@
+{
+  "type": "boolean",
+  "title": {
+    "fr": "Présence corroborée",
+    "en": "Corroborated presence"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

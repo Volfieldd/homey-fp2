@@ -13,7 +13,12 @@
     "measure_last_sync_age",
     "measure_reconnections",
     "measure_corrections",
-    "alarm_stale"
+    "alarm_stale",
+    "alarm_ghost_presence",
+    "alarm_disagreement",
+    "alarm_confirmed",
+    "measure_occupied_zones",
+    "measure_transitions"
   ],
   "capabilitiesOptions": {
     "alarm_motion": {

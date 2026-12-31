@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": {
+    "fr": "Zones occupées",
+    "en": "Occupied zones"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "min": 0
+}

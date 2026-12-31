@@ -8,7 +8,10 @@
   "capabilities": [
     "alarm_motion",
     "measure_presence_duration",
-    "measure_absence_duration"
+    "measure_absence_duration",
+    "alarm_ghost_presence",
+    "alarm_disagreement",
+    "alarm_confirmed"
   ],
   "capabilitiesOptions": {
     "alarm_motion": {

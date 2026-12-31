@@ -1,0 +1,31 @@
+{
+  "title": {
+    "fr": "Transition entre zones",
+    "en": "Zone transition"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=fp2"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "from",
+      "type": "string",
+      "title": {
+        "fr": "Départ",
+        "en": "from"
+      }
+    },
+    {
+      "name": "to",
+      "type": "string",
+      "title": {
+        "fr": "Arrivée",
+        "en": "to"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "boolean",
+  "title": {
+    "fr": "Présence suspecte",
+    "en": "Suspected ghost presence"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

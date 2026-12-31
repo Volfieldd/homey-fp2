@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "fr.swojcicki.fp2",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compatibility": ">=12.9.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -63,6 +63,111 @@
       }
     ]
   },
+  "flow": {
+    "triggers": [
+      {
+        "title": {
+          "fr": "Une présence devient suspecte",
+          "en": "Presence becomes suspect"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp2|fp2_zone"
+          }
+        ],
+        "id": "fp2_suspect"
+      },
+      {
+        "title": {
+          "fr": "Transition entre zones",
+          "en": "Zone transition"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp2"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "from",
+            "type": "string",
+            "title": {
+              "fr": "Départ",
+              "en": "from"
+            }
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "title": {
+              "fr": "Arrivée",
+              "en": "to"
+            }
+          }
+        ],
+        "id": "fp2_transition"
+      }
+    ],
+    "actions": [
+      {
+        "title": {
+          "fr": "Rapporter une observation externe",
+          "en": "Report external observation"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp2|fp2_zone"
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "title": {
+              "fr": "Nom du capteur",
+              "en": "Sensor name"
+            }
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "yes",
+                "label": {
+                  "fr": "Présence",
+                  "en": "Present"
+                }
+              },
+              {
+                "id": "no",
+                "label": {
+                  "fr": "Absence",
+                  "en": "Absent"
+                }
+              },
+              {
+                "id": "unknown",
+                "label": {
+                  "fr": "Indisponible",
+                  "en": "Unavailable"
+                }
+              }
+            ]
+          }
+        ],
+        "titleFormatted": {
+          "fr": "Rapporter [[source]] comme [[value]]",
+          "en": "Report [[source]] as [[value]]"
+        },
+        "id": "fp2_reference"
+      }
+    ]
+  },
   "drivers": [
     {
       "name": {
@@ -79,7 +184,12 @@
         "measure_last_sync_age",
         "measure_reconnections",
         "measure_corrections",
-        "alarm_stale"
+        "alarm_stale",
+        "alarm_ghost_presence",
+        "alarm_disagreement",
+        "alarm_confirmed",
+        "measure_occupied_zones",
+        "measure_transitions"
       ],
       "capabilitiesOptions": {
         "alarm_motion": {
@@ -194,6 +304,39 @@
             "en": "Global zone ID (blank = all zones)"
           },
           "value": ""
+        },
+        {
+          "id": "ghost_minutes",
+          "type": "number",
+          "label": {
+            "fr": "Désaccord continu avant suspicion (min)",
+            "en": "Continuous disagreement (min)"
+          },
+          "value": 20,
+          "min": 1,
+          "max": 720
+        },
+        {
+          "id": "reference_minutes",
+          "type": "number",
+          "label": {
+            "fr": "Validité des observations externes (min)",
+            "en": "External observation lifetime (min)"
+          },
+          "value": 5,
+          "min": 1,
+          "max": 60
+        },
+        {
+          "id": "transition_seconds",
+          "type": "number",
+          "label": {
+            "fr": "Délai entre deux zones (s)",
+            "en": "Maximum gap between zones (s)"
+          },
+          "value": 12,
+          "min": 1,
+          "max": 120
         }
       ]
     },
@@ -207,7 +350,10 @@
       "capabilities": [
         "alarm_motion",
         "measure_presence_duration",
-        "measure_absence_duration"
+        "measure_absence_duration",
+        "alarm_ghost_presence",
+        "alarm_disagreement",
+        "alarm_confirmed"
       ],
       "capabilitiesOptions": {
         "alarm_motion": {
@@ -277,10 +423,64 @@
           "template": "done"
         }
       ],
-      "id": "fp2_zone"
+      "id": "fp2_zone",
+      "settings": [
+        {
+          "id": "ghost_minutes",
+          "type": "number",
+          "label": {
+            "fr": "Désaccord continu avant suspicion (min)",
+            "en": "Continuous disagreement (min)"
+          },
+          "value": 20,
+          "min": 1,
+          "max": 720
+        },
+        {
+          "id": "reference_minutes",
+          "type": "number",
+          "label": {
+            "fr": "Validité des observations externes (min)",
+            "en": "External observation lifetime (min)"
+          },
+          "value": 5,
+          "min": 1,
+          "max": 60
+        }
+      ]
     }
   ],
   "capabilities": {
+    "alarm_confirmed": {
+      "type": "boolean",
+      "title": {
+        "fr": "Présence corroborée",
+        "en": "Corroborated presence"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "alarm_disagreement": {
+      "type": "boolean",
+      "title": {
+        "fr": "Désaccord des capteurs",
+        "en": "Sensor disagreement"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "alarm_ghost_presence": {
+      "type": "boolean",
+      "title": {
+        "fr": "Présence suspecte",
+        "en": "Suspected ghost presence"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
     "alarm_stale": {
       "type": "boolean",
       "title": {
@@ -335,6 +535,18 @@
         "fr": "s"
       }
     },
+    "measure_occupied_zones": {
+      "type": "number",
+      "title": {
+        "fr": "Zones occupées",
+        "en": "Occupied zones"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 0,
+      "min": 0
+    },
     "measure_presence_duration": {
       "type": "number",
       "title": {
@@ -356,6 +568,18 @@
       "title": {
         "en": "Reconnections",
         "fr": "Reconnexions"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "decimals": 0,
+      "min": 0
+    },
+    "measure_transitions": {
+      "type": "number",
+      "title": {
+        "fr": "Transitions observées",
+        "en": "Observed transitions"
       },
       "getable": true,
       "setable": false,

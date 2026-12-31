@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": {
+    "fr": "Transitions observées",
+    "en": "Observed transitions"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "decimals": 0,
+  "min": 0
+}

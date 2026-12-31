@@ -15,6 +15,10 @@ class AqaraFp2App extends Homey.App {
     this.diag = new DiagLog(this.homey);
     this.log('Aqara FP2 app started');
     this.diag.header();
+    this.homey.flow.getActionCard('fp2_reference').registerRunListener(async ({device, source, value}) => {
+      device.reportEvidence(source, value);
+      return true;
+    });
   }
 
   /** The shared connection for one FP2, created on first use. */

@@ -18,5 +18,38 @@
       "en": "Global zone ID (blank = all zones)"
     },
     "value": ""
+  },
+  {
+    "id": "ghost_minutes",
+    "type": "number",
+    "label": {
+      "fr": "Désaccord continu avant suspicion (min)",
+      "en": "Continuous disagreement (min)"
+    },
+    "value": 20,
+    "min": 1,
+    "max": 720
+  },
+  {
+    "id": "reference_minutes",
+    "type": "number",
+    "label": {
+      "fr": "Validité des observations externes (min)",
+      "en": "External observation lifetime (min)"
+    },
+    "value": 5,
+    "min": 1,
+    "max": 60
+  },
+  {
+    "id": "transition_seconds",
+    "type": "number",
+    "label": {
+      "fr": "Délai entre deux zones (s)",
+      "en": "Maximum gap between zones (s)"
+    },
+    "value": 12,
+    "min": 1,
+    "max": 120
   }
 ]

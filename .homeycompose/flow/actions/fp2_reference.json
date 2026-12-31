@@ -1,0 +1,52 @@
+{
+  "title": {
+    "fr": "Rapporter une observation externe",
+    "en": "Report external observation"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=fp2|fp2_zone"
+    },
+    {
+      "name": "source",
+      "type": "text",
+      "title": {
+        "fr": "Nom du capteur",
+        "en": "Sensor name"
+      }
+    },
+    {
+      "name": "value",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "yes",
+          "label": {
+            "fr": "Présence",
+            "en": "Present"
+          }
+        },
+        {
+          "id": "no",
+          "label": {
+            "fr": "Absence",
+            "en": "Absent"
+          }
+        },
+        {
+          "id": "unknown",
+          "label": {
+            "fr": "Indisponible",
+            "en": "Unavailable"
+          }
+        }
+      ]
+    }
+  ],
+  "titleFormatted": {
+    "fr": "Rapporter [[source]] comme [[value]]",
+    "en": "Report [[source]] as [[value]]"
+  }
+}
